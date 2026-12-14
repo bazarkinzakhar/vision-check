@@ -1,0 +1,22 @@
+rule_files: [alerts.yml]
+evaluation_interval: 30s
+tests:
+  - interval: 30s
+    input_series:
+      - series: 'vless_canary_ok{instance="edge1",path="direct"}'
+        values: '1+0x6'
+      - series: 'vless_canary_ok{instance="edge1",path="tunnel"}'
+        values: '0+0x6'
+      - series: 'vless_canary_ok{instance="edge2",path="direct"}'
+        values: '0+0x6'
+      - series: 'vless_canary_ok{instance="edge2",path="tunnel"}'
+        values: '0+0x6'
+    alert_rule_test:
+      - eval_time: 150s
+        alertname: VlessPathFailed
+        exp_alerts:
+          - exp_labels: {severity: warning, instance: edge1, path: tunnel}
+      - eval_time: 150s
+        alertname: CanaryDirectFailed
+        exp_alerts:
+          - exp_labels: {instance: edge2, path: direct}

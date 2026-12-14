@@ -1,0 +1,35 @@
+Реконструкция для Xray 25.6.8, июнь 2025. Только локальный стенд.
+Нужны Python 3.10+, curl 8, openssl 3 и make. На macOS с Homebrew:
+export PATH="$(brew --prefix openssl@3)/bin:$(brew --prefix curl)/bin:$PATH"
+
+make test
+make demo
+make render
+
+Первый запуск скачивает только архив Xray и сверяет SHA-256.
+make render сохраняет новую пару в .run/. Не коммитить ни один из двух файлов.
+Это конфиги стенда. Для отдельного запуска нужны локальные target:18443
+(TLS 1.3, ALPN h2) и origin:17443 (HTTPS). make demo поднимает их сам
+на свободных портах. target участвует в рукопожатии, приложение живёт на origin.
+
+curl передаёт имя SOCKS5. Клиент идёт к локальному VLESS inbound с Vision.
+Сервер выпускает только status.lab.test:443 на свой origin. Остальное в blackhole.
+Проверяются тело 256 КиБ, число входов на origin и TCP-подключений к target.
+Чужой UUID, другой хост и порт должны дать ошибку без запроса к origin.
+Таймаут сам по себе тест не проходит. Последний запрос проверяет восстановление.
+Время включает запуск curl. Для серии можно запустить python3 lab.py --count 10.
+
+probe.py работает отдельно, против своего HTTPS-ответчика и существующего SOCKS.
+Ответчик возвращает HTTP 200 и разные короткие тела для двух известных исходящих
+адресов, например local и relay без перевода строки. Любой другой адрес даёт 403.
+Хеши задаются заранее, по контракту ответчика. Не брать их с первого ответа.
+Файл /etc/vision-check.json создаётся в таком формате:
+
+{"url":"https://exit.lab.test/check","socks":1080,"direct":"SHA256_LOCAL","tunnel":"SHA256_RELAY"}
+
+При необходимости добавить ca с путём до своего CA. Проверка сертификата включена.
+python3 probe.py /etc/vision-check.json /tmp/vless.prom
+Код 1 при расхождении. tls_ready_seconds включает DNS, TCP и прокси.
+Для systemd см. ops/. Нужны пользователь vpnprobe, право записи в каталог
+textfile collector и включённый коллектор node_exporter. Проверять также up
+и node_textfile_scrape_error. absent без фильтра замечает потерю всей серии.

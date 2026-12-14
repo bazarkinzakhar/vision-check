@@ -1,0 +1,11 @@
+[Unit]
+Description=Compare two egress paths
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=45s
+RandomizedDelaySec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

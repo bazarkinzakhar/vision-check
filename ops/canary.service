@@ -1,0 +1,13 @@
+[Unit]
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=vpnprobe
+ExecStart=/usr/bin/python3 /opt/vision-check/probe.py /etc/vision-check.json /var/lib/node_exporter/textfile_collector/vless.prom
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/node_exporter/textfile_collector
+TimeoutStartSec=25

@@ -1,0 +1,29 @@
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "127.0.0.1", "port": "@socks@", "tag": "local",
+    "protocol": "socks", "settings": {"auth": "noauth", "udp": false}
+  }],
+  "outbounds": [{
+    "tag": "tunnel",
+    "protocol": "vless",
+    "settings": {
+      "vnext": [{
+        "address": "127.0.0.1", "port": "@relay@",
+        "users": [{"id": "@id@", "encryption": "none", "flow": "xtls-rprx-vision"}]
+      }]
+    },
+    "streamSettings": {
+      "network": "tcp",
+      "security": "reality",
+      "realitySettings": {
+        "show": false,
+        "serverName": "edge.lab.test",
+        "fingerprint": "chrome",
+        "publicKey": "@public@",
+        "shortId": "@sid@",
+        "spiderX": "/"
+      }
+    }
+  }]
+}

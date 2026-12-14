@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+.ruff_cache/
+.bin/
+.run/
+*.key
+*.pem
+*.prom
+.DS_Store
+.idea/
+client.json
+server.json
+unknown.json
+!conf/client.json
+!conf/server.json

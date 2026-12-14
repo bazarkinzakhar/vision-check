@@ -1,0 +1,13 @@
+groups:
+  - name: vless
+    rules:
+      - alert: VlessPathFailed
+        expr: (vless_canary_ok{path="tunnel"} == 0) and ignoring(path) (vless_canary_ok{path="direct"} == 1)
+        for: 2m
+        labels: {severity: warning}
+      - alert: VlessProbeStale
+        expr: time() - vless_canary_run_timestamp_seconds > 180 or absent(vless_canary_run_timestamp_seconds)
+        for: 1m
+      - alert: CanaryDirectFailed
+        expr: vless_canary_ok{path="direct"} == 0
+        for: 2m

@@ -1,0 +1,36 @@
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "127.0.0.1",
+    "port": "@relay@",
+    "tag": "edge",
+    "protocol": "vless",
+    "settings": {
+      "clients": [{"id": "@id@", "flow": "xtls-rprx-vision"}],
+      "decryption": "none"
+    },
+    "streamSettings": {
+      "network": "tcp",
+      "security": "reality",
+      "realitySettings": {
+        "show": false,
+        "target": "127.0.0.1:@target@",
+        "xver": 0,
+        "serverNames": ["edge.lab.test"],
+        "privateKey": "@private@",
+        "shortIds": ["@sid@"]
+      }
+    }
+  }],
+  "outbounds": [
+    {"tag": "deny", "protocol": "blackhole"},
+    {"tag": "status", "protocol": "freedom", "settings": {"redirect": "127.0.0.1:@origin@"}}
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [{
+      "type": "field", "inboundTag": ["edge"], "network": "tcp",
+      "domain": ["full:status.lab.test"], "port": 443, "outboundTag": "status"
+    }]
+  }
+}
